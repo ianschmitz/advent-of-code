@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"aoc/internal/utils"
+
+	"github.com/aclements/go-z3/z3"
 )
 
 const (
@@ -67,12 +69,30 @@ func solvePart1(fileName string) int {
 }
 
 func solvePart2(fileName string) int {
+	scanner := utils.GetInputFileLineScanner(fileName)
+
+	machines := []machine{}
+	for scanner.Scan() {
+		line := scanner.Text()
+
+		machines = append(machines, parseMachine(line))
+	}
+
+	for _, machine := range machines {
+		ctx := z3.NewContext(nil)
+		z3.New
+		solver := z3.NewSolver(ctx)
+		for i := range machine.buttonSchematics {
+			value := ctx.IntConst(string(i + 97))
+		}
+	}
+
 	return 0
 }
 
 type machine struct {
 	lightDiagram        int
-	wiringSchematics    []int
+	buttonSchematics    []int
 	joltageRequirements []int
 }
 
@@ -93,14 +113,14 @@ func parseMachine(machineStr string) machine {
 
 	schematicsRe := regexp.MustCompile(`\(((?:\d+,?)+)\)`)
 	schematicsMatches := schematicsRe.FindAllStringSubmatch(machineStr, -1)
-	wiringSchematics := []int{}
+	buttonSchematics := []int{}
 	for _, match := range schematicsMatches {
 		schematicVal := 0
 		for val := range strings.SplitSeq(match[1], ",") {
 			schematicVal |= (1 << utils.StringToInt(val))
 		}
 
-		wiringSchematics = append(wiringSchematics, schematicVal)
+		buttonSchematics = append(buttonSchematics, schematicVal)
 	}
 
 	joltageRe := regexp.MustCompile(`\{((?:\d,?)+)\}`)
@@ -110,7 +130,7 @@ func parseMachine(machineStr string) machine {
 		joltageRequirements = append(joltageRequirements, utils.StringToInt(match))
 	}
 
-	return machine{lightDiagram, wiringSchematics, joltageRequirements}
+	return machine{lightDiagram, buttonSchematics, joltageRequirements}
 }
 
 // getCombinations generates all unique combinations of length n from a given slice.
@@ -157,13 +177,13 @@ func getCombinations(elements []int, n int) [][]int {
 
 func getNumberOfPresses(machine machine) int {
 	// Can do in one press, there's already a combo that meets our light diagram
-	if slices.Contains(machine.wiringSchematics, machine.lightDiagram) {
+	if slices.Contains(machine.buttonSchematics, machine.lightDiagram) {
 		return 1
 	}
 
 	// Gather all N combinations of presses starting from the smallest possible number of presses
-	for i := 2; i < len(machine.wiringSchematics); i++ {
-		combinations := getCombinations(machine.wiringSchematics, i)
+	for i := 2; i < len(machine.buttonSchematics); i++ {
+		combinations := getCombinations(machine.buttonSchematics, i)
 
 		for _, combination := range combinations {
 			result := 0
