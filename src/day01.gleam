@@ -21,7 +21,7 @@ fn increment(x: Option(Int)) {
 }
 
 fn get_top_n_product(input: String, n: Int, reverse: Bool) {
-  let nums = input |> string.trim_end |> string.split("\n")
+  let nums = input |> string.split("\n")
 
   Some(
     list.fold(nums, dict.new(), fn(acc, num) {
